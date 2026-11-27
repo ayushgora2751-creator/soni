@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '../features/auth/providers/AuthProvider';
 import { CoupleProvider } from '../features/couples/providers/CoupleProvider';
+import { PhoneContainer } from '../components/layout/PhoneContainer';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,13 +23,15 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <CoupleProvider>
-              <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(auth)" />
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="games" options={{ presentation: 'card' }} />
-                <Stack.Screen name="love-corner" options={{ presentation: 'card' }} />
-              </Stack>
+              <PhoneContainer>
+                <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="(auth)" />
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="games" options={{ presentation: 'card' }} />
+                  <Stack.Screen name="love-corner" options={{ presentation: 'card' }} />
+                </Stack>
+              </PhoneContainer>
             </CoupleProvider>
           </AuthProvider>
         </QueryClientProvider>

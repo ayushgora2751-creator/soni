@@ -14,6 +14,8 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { CoupleHeader } from '../../components/couple/CoupleHeader';
 import { FloatingHearts } from '../../components/animations/FloatingHearts';
+import { Romantic3DScene } from '../../components/3d/Romantic3DScene';
+import { Card3D } from '../../components/3d/Card3D';
 import { useAuth } from '../../features/auth/providers/AuthProvider';
 import { useCouple } from '../../features/couples/providers/CoupleProvider';
 import { colors } from '../../theme/colors';
@@ -29,6 +31,7 @@ export default function OurSpaceScreen() {
 
   return (
     <GradientContainer variant="light">
+      <Romantic3DScene interactive={true} />
       <FloatingHearts count={8} />
 
       <ScrollView

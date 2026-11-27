@@ -1,35 +1,40 @@
-import React, { useEffect } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
+import { RomanticLoadingScreen } from '../components/common/RomanticLoadingScreen';
 import { useAuth } from '../features/auth/providers/AuthProvider';
-import { colors } from '../theme/colors';
+import { useCouple } from '../features/couples/providers/CoupleProvider';
 
 export default function EntryIndex() {
   const { user, isLoading } = useAuth();
+  const { isConnected } = useCouple();
   const router = useRouter();
+  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
 
-  useEffect(() => {
-    if (isLoading) return;
-
+  const handleFinish = () => {
     if (user) {
-      router.replace('/(tabs)');
+      if (isConnected) {
+        router.replace('/(tabs)');
+      } else {
+        router.replace('/(auth)/couple-connect');
+      }
     } else {
       router.replace('/(auth)/welcome');
     }
-  }, [user, isLoading]);
+  };
+
+  useEffect(() => {
+    if (minTimeElapsed && !isLoading) {
+      handleFinish();
+    }
+  }, [minTimeElapsed, isLoading, user, isConnected]);
 
   return (
-    <View style={styles.loadingContainer}>
-      <ActivityIndicator size="large" color={colors.light.primary} />
-    </View>
+    <RomanticLoadingScreen
+      minDurationMs={2600}
+      onFinish={() => {
+        setMinTimeElapsed(true);
+        handleFinish();
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    backgroundColor: colors.light.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
