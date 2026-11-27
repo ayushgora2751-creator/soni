@@ -45,6 +45,31 @@ export default function OurSpaceScreen() {
           onHeartTap={sendHeartPulse}
         />
 
+        {/* Messaging-First Central Hub Banner */}
+        <TouchableOpacity
+          activeOpacity={0.88}
+          onPress={() => router.push('/(tabs)/chat' as any)}
+          style={{ marginVertical: spacing.xs }}
+        >
+          <GlassCard variant="glow" style={styles.chatHeroCard}>
+            <View style={styles.chatHeroRow}>
+              <View style={styles.chatHeroIconCircle}>
+                <Text style={styles.chatHeroIcon}>💬✨</Text>
+              </View>
+              <View style={styles.chatHeroInfo}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={[typography.h4, { color: colors.light.text }]}>Private Chat Sanctuary</Text>
+                  <View style={styles.liveIndicator} />
+                </View>
+                <Text style={[typography.caption, { color: colors.light.textSecondary }]}>
+                  Anime sky wallpapers · Love Pops · Games · Real-time talk
+                </Text>
+              </View>
+              <Text style={styles.chatOpenArrow}>Open ➔</Text>
+            </View>
+          </GlassCard>
+        </TouchableOpacity>
+
         {/* Anniversary Countdown Banner */}
         <GlassCard style={styles.anniversaryCard} variant="glow">
           <View style={styles.anniversaryRow}>
@@ -98,7 +123,26 @@ export default function OurSpaceScreen() {
           />
         </GlassCard>
 
-        {/* Quick Launchers: Games & Memories */}
+        {/* Quick Launchers: Chat, Games & Memories */}
+        <TouchableOpacity
+          style={{ marginVertical: spacing.xs }}
+          activeOpacity={0.85}
+          onPress={() => router.push('/(tabs)/chat' as any)}
+        >
+          <GlassCard variant="glow" style={{ padding: spacing.md, flexDirection: 'row', alignItems: 'center', borderColor: colors.light.primary, borderWidth: 1.5 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255, 117, 169, 0.2)', alignItems: 'center', justifyContent: 'center', marginRight: spacing.sm }}>
+              <Text style={{ fontSize: 24 }}>💬</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.h4, { color: colors.light.text }]}>Our Private Chat</Text>
+              <Text style={[typography.bodySmall, { color: colors.light.textSecondary }]}>
+                Real-time love notes, anime skies & Love Pops ✨
+              </Text>
+            </View>
+            <Text style={{ color: colors.light.primary, fontWeight: '800', fontSize: 13 }}>Open ➔</Text>
+          </GlassCard>
+        </TouchableOpacity>
+
         <View style={styles.quickLaunchRow}>
           <TouchableOpacity
             style={styles.quickCard}
@@ -140,6 +184,42 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
+  },
+  chatHeroCard: {
+    padding: spacing.sm,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: colors.light.primary,
+    borderWidth: 1.5,
+  },
+  chatHeroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  chatHeroIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 117, 169, 0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chatHeroIcon: {
+    fontSize: 22,
+  },
+  chatHeroInfo: {
+    flex: 1,
+  },
+  liveIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#4ADE80',
+  },
+  chatOpenArrow: {
+    color: colors.light.primary,
+    fontWeight: '800',
+    fontSize: 12,
   },
   anniversaryCard: {
     marginVertical: spacing.sm,

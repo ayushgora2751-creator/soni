@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, TouchableOpacity, Text, Platform } from 'react-native';
+import { StyleSheet, View, TouchableOpacity, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
@@ -7,10 +7,11 @@ import { borderRadius, spacing } from '../../theme/spacing';
 import { shadows } from '../../theme/shadows';
 
 const TAB_ICONS: Record<string, { icon: string; label: string }> = {
-  index: { icon: '🏠', label: 'Our Space' },
+  index: { icon: '🏠', label: 'Space' },
+  chat: { icon: '💬', label: 'Chat' },
   games: { icon: '🎮', label: 'Games' },
   memories: { icon: '📸', label: 'Memories' },
-  'love-corner': { icon: '💌', label: 'Love Corner' },
+  'love-corner': { icon: '💌', label: 'Corner' },
   profile: { icon: '👤', label: 'Profile' },
 };
 
@@ -25,7 +26,7 @@ export const CustomTabBar: React.FC<any> = ({
     <View
       style={[
         styles.outerContainer,
-        { paddingBottom: Math.max(insets.bottom, 12) },
+        { paddingBottom: Math.max(insets.bottom, 10) },
       ]}
     >
       <View style={[styles.bar, shadows.lg]}>
@@ -33,6 +34,7 @@ export const CustomTabBar: React.FC<any> = ({
           const { options } = descriptors[route.key];
           const isFocused = state.index === index;
           const meta = TAB_ICONS[route.name] || { icon: '✨', label: route.name };
+          const isChat = route.name === 'chat';
 
           const onPress = () => {
             const event = navigation.emit({
@@ -56,7 +58,11 @@ export const CustomTabBar: React.FC<any> = ({
               accessibilityState={isFocused ? { selected: true } : {}}
               accessibilityLabel={options.tabBarAccessibilityLabel}
               onPress={onPress}
-              style={[styles.tabButton, isFocused && styles.tabButtonActive]}
+              style={[
+                styles.tabButton,
+                isFocused && styles.tabButtonActive,
+                isChat && styles.chatHighlight,
+              ]}
               activeOpacity={0.7}
             >
               <Text style={[styles.icon, isFocused && styles.iconActive]}>
@@ -72,6 +78,7 @@ export const CustomTabBar: React.FC<any> = ({
                     fontWeight: isFocused ? '700' : '500',
                   },
                 ]}
+                numberOfLines={1}
               >
                 {meta.label}
               </Text>
@@ -89,22 +96,22 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     alignItems: 'center',
     backgroundColor: 'transparent',
     pointerEvents: 'box-none',
   },
   bar: {
     flexDirection: 'row',
-    backgroundColor: colors.light.tabBar,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderRadius: borderRadius.xxl,
     borderWidth: 1,
-    borderColor: colors.light.glassBorder,
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.sm,
+    borderColor: 'rgba(255, 117, 169, 0.35)',
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
     width: '100%',
     maxWidth: 500,
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     alignItems: 'center',
   },
   tabButton: {
@@ -112,19 +119,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 4,
-    borderRadius: borderRadius.lg,
+    borderRadius: borderRadius.md,
   },
   tabButtonActive: {
-    backgroundColor: colors.light.surfaceSecondary,
+    backgroundColor: 'rgba(255, 117, 169, 0.18)',
+  },
+  chatHighlight: {
+    // subtle romantic glow for messaging-first priority
   },
   icon: {
-    fontSize: 22,
+    fontSize: 20,
     marginBottom: 2,
   },
   iconActive: {
-    transform: [{ scale: 1.1 }],
+    transform: [{ scale: 1.15 }],
   },
   label: {
-    fontSize: 10,
+    fontSize: 9,
   },
 });
