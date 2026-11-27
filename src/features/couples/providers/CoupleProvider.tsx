@@ -12,8 +12,11 @@ interface CoupleContextType {
   isConnected: boolean;
   daysCount: number;
   anniversaryCountdown: number;
+  anniversaryDate: string;
   createInvitation: () => Promise<string>;
   joinWithCode: (code: string) => Promise<{ success: boolean; error?: string }>;
+  bondWithPartner: (code: string, partnerName?: string, customAnniversary?: string) => Promise<{ success: boolean; days: number }>;
+  setAnniversary: (date: string) => void;
   disconnectCouple: () => Promise<void>;
   sendHeartPulse: () => void;
 }
@@ -188,6 +191,57 @@ export const CoupleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   };
 
+  const bondWithPartner = async (
+    code: string,
+    partnerName?: string,
+    customAnniversary?: string
+  ): Promise<{ success: boolean; days: number }> => {
+    const chosenAnniversary = customAnniversary || new Date().toISOString().split('T')[0];
+    const bondedPartner: Profile = {
+      ...DEMO_PARTNER,
+      display_name: partnerName || 'Jordan',
+      nickname: 'My Love',
+      anniversary: chosenAnniversary,
+    };
+
+    const bondedCouple: Couple = {
+      id: `cpl-${Date.now()}`,
+      name: `${profile?.display_name || 'Alex'} & ${partnerName || 'Jordan'}`,
+      anniversary: chosenAnniversary,
+      status: 'active',
+      created_at: new Date().toISOString(),
+    };
+
+    setCouple(bondedCouple);
+    setPartner(bondedPartner);
+
+    const calculatedDays = daysTogether(chosenAnniversary);
+
+    if (!isDemo && user) {
+      try {
+        await supabase.from('couples').upsert({
+          id: bondedCouple.id,
+          name: bondedCouple.name,
+          anniversary: chosenAnniversary,
+          status: 'active',
+        });
+        await supabase.from('couple_members').upsert({
+          couple_id: bondedCouple.id,
+          user_id: user.id,
+          role: 'creator',
+        });
+      } catch {}
+    }
+
+    return { success: true, days: calculatedDays };
+  };
+
+  const setAnniversary = (date: string) => {
+    if (couple) {
+      setCouple({ ...couple, anniversary: date });
+    }
+  };
+
   const anniversaryDate = couple?.anniversary || profile?.anniversary || '2022-10-15';
   const daysCount = daysTogether(anniversaryDate);
   const anniversaryCountdown = daysUntilNextAnniversary(anniversaryDate);
@@ -201,8 +255,11 @@ export const CoupleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         isConnected: !!partner,
         daysCount,
         anniversaryCountdown,
+        anniversaryDate,
         createInvitation,
         joinWithCode,
+        bondWithPartner,
+        setAnniversary,
         disconnectCouple,
         sendHeartPulse,
       }}

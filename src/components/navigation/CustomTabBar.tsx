@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, TouchableOpacity, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { borderRadius, spacing } from '../../theme/spacing';
@@ -21,6 +22,11 @@ export const CustomTabBar: React.FC<any> = ({
   navigation,
 }) => {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+
+  if (!state || !state.routes || !descriptors) {
+    return null;
+  }
 
   return (
     <View
@@ -31,23 +37,34 @@ export const CustomTabBar: React.FC<any> = ({
     >
       <View style={[styles.bar, shadows.lg]}>
         {state.routes.map((route: any, index: number) => {
-          const { options } = descriptors[route.key];
+          const descriptor = descriptors[route.key];
+          const options = descriptor?.options || {};
           const isFocused = state.index === index;
           const meta = TAB_ICONS[route.name] || { icon: '✨', label: route.name };
           const isChat = route.name === 'chat';
 
           const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
+            let defaultPrevented = false;
+            if (navigation && typeof navigation.emit === 'function') {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              defaultPrevented = event?.defaultPrevented || false;
+            }
 
-            if (!isFocused && !event.defaultPrevented) {
+            if (!isFocused && !defaultPrevented) {
               try {
                 Haptics.selectionAsync();
               } catch {}
-              navigation.navigate(route.name);
+
+              if (navigation && typeof navigation.navigate === 'function') {
+                navigation.navigate(route.name);
+              } else {
+                const targetPath = route.name === 'index' ? '/(tabs)' : `/(tabs)/${route.name}`;
+                router.push(targetPath as any);
+              }
             }
           };
 
